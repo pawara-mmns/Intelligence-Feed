@@ -1,0 +1,92 @@
+name: Germany Intelligence Hub Pipeline
+
+on:
+  schedule:
+    # Runs every 6 hours at :15 UTC (well inside GitHub Actions free public/private minutes)
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Execution mode (live or dry-run)"
+        required: true
+        default: "live"
+        type: choice
+        options:
+          - live
+          - dry-run
+      max_ai_items:
+        description: "Hard cap on AI summaries for this run"
+        required: false
+        default: "12"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: germany-intel-hub-pipeline
+  cancel-in-progress: false
+
+jobs:
+  collect-filter-summarize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install minimal Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Restore pipeline state cache (dedupe, quota ledger, unprocessed queue)
+        uses: actions/cache@v4
+        with:
+          path: state
+          key: germany-hub-state-${{ github.run_id }}
+          restore-keys: |
+            germany-hub-state-
+
+      - name: Run unit tests before collection
+        run: |
+          python -m unittest discover -s pipeline/tests -v
+
+      - name: Execute Germany Intelligence Hub pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          ALLOW_PAID_FALLBACK: "false"
+          MAX_DAILY_AI_REQUESTS: ${{ vars.MAX_DAILY_AI_REQUESTS || '40' }}
+          MAX_DAILY_AI_TOKENS: ${{ vars.MAX_DAILY_AI_TOKENS || '120000' }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GOOGLE_SHEETS_SPREADSHEET_ID: ${{ secrets.GOOGLE_SHEETS_SPREADSHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON_B64: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON_B64 }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'live' }}"
+          MAX_AI="${{ github.event.inputs.max_ai_items || '12' }}"
+          python -m pipeline.run_pipeline --mode "$MODE" --max-ai-items "$MAX_AI"
+
+      - name: Upload run outputs & health logs as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: germany-intel-run-${{ github.run_number }}
+          path: |
+            sample_output/
+            state/quota_ledger.json
+            state/unprocessed_queue.json
+          retention-days: 14

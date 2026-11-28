@@ -1,0 +1,8 @@
+# Core runtime uses Python 3.11+ standard library for HTTP, XML/RSS, SQLite, JSON, and unit tests.
+# Optional cloud integration packages for GitHub Actions scheduled runs:
+PyYAML>=6.0.2
+requests>=2.32.3
+google-genai>=1.10.0
+gspread>=6.1.4
+google-auth>=2.35.0
+supabase>=2.10.0

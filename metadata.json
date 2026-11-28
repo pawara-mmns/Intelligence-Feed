@@ -1,0 +1,6 @@
+{
+  "name": "Germany Intelligence Hub",
+  "description": "Free-tier Germany intelligence pipeline and workbench for IT/Cloud/Data Center jobs, Ausbildung, visa/immigration, Au Pair, and German learning with DE/EN/SI summaries, quota guards, and GitHub Actions automation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

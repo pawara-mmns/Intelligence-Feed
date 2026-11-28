@@ -1,0 +1,87 @@
+# Germany Intelligence Hub - Pipeline & Quota Guard Configuration
+project:
+  name: "Germany Intelligence Hub"
+  version: "0.1.0-mvp"
+  timezone: "Europe/Berlin"
+  languages:
+    - code: "en"
+      name: "English"
+    - code: "de"
+      name: "Deutsch"
+    - code: "si"
+      name: "සිංහල (Sinhala)"
+
+schedule:
+  github_actions_cron: "15 */6 * * *" # Every 6 hours at :15 UTC
+  max_runtime_seconds: 240
+  http_timeout_seconds: 12
+  http_max_retries: 2
+  http_backoff_seconds: 1.5
+
+filtering:
+  min_relevance_score: 25
+  max_items_per_run_for_ai: 15
+  dedupe_window_days: 30
+  drop_without_provenance_url: true
+
+quota_guard:
+  allow_paid_fallback: false
+  hard_daily_request_cap: 40
+  hard_daily_token_cap: 120000
+  queue_file: "state/unprocessed_queue.json"
+  ledger_file: "state/quota_ledger.json"
+  providers:
+    - id: "gemini"
+      role: "primary"
+      free_tier_verified: true
+      daily_rpd_limit: 40
+      rpm_limit: 5
+      allowed_models:
+        - "gemini-2.5-flash"
+        - "gemini-2.5-flash-lite"
+        - "gemini-4-hydrogen"
+        - "gemini-3.1-flash-lite"
+    - id: "groq"
+      role: "optional_fallback"
+      free_tier_verified: true
+      daily_rpd_limit: 200
+      rpm_limit: 20
+      allowed_models:
+        - "llama-3.1-8b-instant"
+        - "qwen/qwen3-32b"
+    - id: "openrouter"
+      role: "optional_fallback"
+      free_tier_verified: true
+      require_free_suffix: true
+      daily_rpd_limit: 40 # Free uncredited accounts capped at 50 RPD
+      rpm_limit: 15
+      allowed_models:
+        - "meta-llama/llama-3.3-70b-instruct:free"
+        - "google/gemma-3-27b-it:free"
+    - id: "cloudflare"
+      role: "optional_fallback"
+      free_tier_verified: true
+      daily_neuron_limit: 8000 # Safety margin below 10,000 daily free Neurons
+      allowed_models:
+        - "@cf/meta/llama-3.1-8b-instruct-fast"
+
+reporting:
+  output_dir: "sample_output"
+  google_sheets_columns:
+    - "item_id"
+    - "collected_at_utc"
+    - "published_at_utc"
+    - "track"
+    - "relevance_score"
+    - "trust_tier"
+    - "source_name"
+    - "original_language"
+    - "title"
+    - "summary_en"
+    - "summary_de"
+    - "summary_si"
+    - "location"
+    - "action_deadline"
+    - "provenance_url"
+    - "ai_provider"
+    - "processing_status"

@@ -1,0 +1,234 @@
+# Germany Intelligence Hub - Free-Only Verified Data Sources
+# Policy: Official portals, RSS feeds, and permitted public JSON APIs only.
+# No credential stuffing, no paywall bypass, no browser-cookie scraping.
+
+tracks:
+  jobs_it_cloud:
+    label: "Jobs: Networking, Cloud & Data Center"
+    keywords_en:
+      - "network engineer"
+      - "cloud engineer"
+      - "data center"
+      - "datacenter"
+      - "datacentre"
+      - "devops"
+      - "kubernetes"
+      - "linux"
+      - "bgp"
+      - "cisco"
+      - "aws"
+      - "azure"
+      - "gcp"
+      - "site reliability"
+      - "infrastructure engineer"
+    keywords_de:
+      - "netzwerkadministrator"
+      - "netzwerktechniker"
+      - "rechenzentrum"
+      - "systemadministrator"
+      - "cloud architekt"
+      - "fachinformatiker"
+      - "it-infrastruktur"
+    keywords_si:
+      - "ජර්මනිය රැකියා"
+      - "නෙට්වර්ක්"
+      - "ක්ලවුඩ්"
+      - "ඩේටා සෙන්ටර්"
+
+  ausbildung:
+    label: "Ausbildung & Dual Training"
+    keywords_en:
+      - "ausbildung"
+      - "apprenticeship germany"
+      - "vocational training germany"
+      - "dual study germany"
+      - "nursing ausbildung"
+      - "it ausbildung"
+    keywords_de:
+      - "ausbildungsplatz"
+      - "ausbildung"
+      - "fachinformatiker für systemintegration"
+      - "elektroniker"
+      - "pflegefachmann"
+      - "ihk"
+      - "berufsschule"
+    keywords_si:
+      - "අවුස්බිල්ඩුං"
+      - "වෘත්තීය පුහුණු ජර්මනිය"
+
+  visa_immigration:
+    label: "Visa, Chancenkarte & Immigration"
+    keywords_en:
+      - "chancenkarte"
+      - "opportunity card"
+      - "eu blue card"
+      - "blaue karte"
+      - "skilled immigration act"
+      - "fachkräfteeinwanderungsgesetz"
+      - "germany work visa"
+      - "recognition qualification"
+      - "anabin"
+      - "zab"
+      - "sperrkonto"
+      - "blocked account"
+    keywords_de:
+      - "chancenkarte"
+      - "blaue karte eu"
+      - "fachkräfteeinwanderung"
+      - "aufenthaltserlaubnis"
+      - "ausländerbehörde"
+      - "visum"
+      - "anerkennung"
+      - "einbürgerung"
+    keywords_si:
+      - "ජර්මනි වීසා"
+      - "චාන්සන්කාර්ටේ"
+      - "බ්ලූ කාඩ්"
+
+  au_pair:
+    label: "Au Pair Germany"
+    keywords_en:
+      - "au pair germany"
+      - "aupair germany"
+      - "au-pair visa"
+      - "host family germany"
+      - "ral au pair"
+    keywords_de:
+      - "au-pair"
+      - "aupair"
+      - "gastfamilie"
+      - "taschengeld"
+      - "sprachkurs zuschuss"
+    keywords_si:
+      - "ඕ පෙයාර්"
+      - "ජර්මනි ඕ පෙයාර්"
+
+  german_learning:
+    label: "German Learning (A1-C1)"
+    keywords_en:
+      - "learn german"
+      - "goethe zertifikat"
+      - "telc deutsch"
+      - "testdaf"
+      - "dw learn german"
+      - "nicos weg"
+      - "german a1"
+      - "german b1"
+      - "german b2"
+    keywords_de:
+      - "deutsch lernen"
+      - "sprachkurs"
+      - "integrationskurs"
+      - "langsam gesprochene nachrichten"
+      - "top-thema"
+      - "wort der woche"
+      - "goethe-institut"
+    keywords_si:
+      - "ජර්මන් භාෂාව"
+      - "ගොතේ විභාගය"
+
+sources:
+  - id: "arbeitsagentur_jobs"
+    name: "Bundesagentur für Arbeit Jobsuche API"
+    adapter: "arbeitsagentur"
+    trust_tier: "official"
+    enabled: true
+    cost: "free"
+    endpoint: "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v4/app/jobs"
+    public_client_header: "jobboerse-jobsuche"
+    queries:
+      - was: "Network Engineer"
+        track: "jobs_it_cloud"
+        angebotsart: "1"
+      - was: "Data Center Engineer"
+        track: "jobs_it_cloud"
+        angebotsart: "1"
+      - was: "Cloud Engineer"
+        track: "jobs_it_cloud"
+        angebotsart: "1"
+      - was: "Fachinformatiker Systemintegration"
+        track: "ausbildung"
+        angebotsart: "4" # 4 = Ausbildung / Duales Studium
+      - was: "Au-pair"
+        track: "au_pair"
+        angebotsart: "1"
+
+  - id: "bamf_press_rss"
+    name: "BAMF Official Press Releases RSS"
+    adapter: "rss"
+    trust_tier: "official"
+    enabled: true
+    cost: "free"
+    default_track: "visa_immigration"
+    url: "https://www.bamf.de/SiteGlobals/Functions/RSS/DE/Feed/RSSNewsfeed_Pressemitteilungen.xml?nn=282672"
+
+  - id: "auswaertiges_amt_rss"
+    name: "Auswärtiges Amt (Federal Foreign Office) News RSS"
+    adapter: "rss"
+    trust_tier: "official"
+    enabled: true
+    cost: "free"
+    default_track: "visa_immigration"
+    url: "https://www.auswaertiges-amt.de/static/appdata/includes/rss/AA-Pressemitteilungen-EN.xml"
+
+  - id: "dw_learn_german_rss"
+    name: "Deutsche Welle Learn German (Top-Thema & Slow News)"
+    adapter: "rss"
+    trust_tier: "official"
+    enabled: true
+    cost: "free"
+    default_track: "german_learning"
+    urls:
+      - "https://rss.dw.com/xml/DKpodcast_topthemamitvokabeln_de"
+      - "https://rss.dw.com/xml/DKpodcast_lgn_de"
+
+  - id: "gdelt_germany_doc"
+    name: "GDELT Doc API v2 (Germany Policy & Tech Signals)"
+    adapter: "gdelt"
+    trust_tier: "public_index"
+    enabled: true
+    cost: "free"
+    endpoint: "https://api.gdeltproject.org/api/v2/doc/doc"
+    queries:
+      - query: '(Germany OR Deutschland) ("Blue Card" OR Chancenkarte OR "skilled worker visa" OR Ausbildung)'
+        track: "visa_immigration"
+      - query: '(Germany OR Frankfurt OR Berlin OR Munich) ("data center" OR "cloud region" OR "network infrastructure")'
+        track: "jobs_it_cloud"
+
+  - id: "last30days_hn_algolia"
+    name: "Hacker News Algolia API (last30days-skill free mode)"
+    adapter: "hn_algolia"
+    trust_tier: "community"
+    enabled: true
+    cost: "free"
+    endpoint: "https://hn.algolia.com/api/v1/search_by_date"
+    queries:
+      - query: "Germany visa OR Blue Card OR Chancenkarte"
+        track: "visa_immigration"
+      - query: "Germany data center OR Frankfurt cloud OR Berlin devops"
+        track: "jobs_it_cloud"
+
+  - id: "last30days_reddit_rss"
+    name: "Reddit Public RSS (last30days-skill free subset, best-effort)"
+    adapter: "reddit_rss"
+    trust_tier: "community"
+    enabled: true
+    cost: "free"
+    note: "GitHub Actions shared runner IPs may receive HTTP 429/403 from Reddit; adapter logs degraded health and never bypasses blocks."
+    subreddits:
+      - name: "germany"
+        default_track: "visa_immigration"
+      - name: "de_EDV"
+        default_track: "jobs_it_cloud"
+      - name: "Ausbildung"
+        default_track: "ausbildung"
+      - name: "German"
+        default_track: "german_learning"
+
+excluded_sources:
+  - name: "X / Twitter (last30days-skill BYOK/cookie mode)"
+    reason: "Requires paid X/xAI API keys or browser session cookie extraction, which violates free-only and terms-compliant cloud execution policy."
+  - name: "LinkedIn Jobs / Posts"
+    reason: "Prohibits unauthenticated automated scraping; use official Bundesagentur für Arbeit API and employer RSS feeds instead."
+  - name: "TikTok / Instagram Reels (ScrapeCreators)"
+    reason: "Relies on third-party scraping intermediaries with paid usage caps; excluded from MVP."
